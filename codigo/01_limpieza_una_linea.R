@@ -84,31 +84,32 @@ paso3 <- paso3 %>%
                             TRUE ~ .x)),
          CodigoMoneda = "CLP")
 
-# Licitaciones en otra moneda cuyo monto estimado (columna BI del Excel) ya
-# viene en pesos: se deja sin convertir. Las ofertas y el monto adjudicado
-# (columna DD) sí se convierten. Agregar aquí los códigos que se confirmen.
-estimado_ya_en_pesos <- c("2295-156-LP25",   # fila 60940 del Excel
-                          "218-42-LE25",     # fila 92374 del Excel
-                          "4042-16-LE25")    # fila 58323 del Excel
-paso3 <- paso3 %>%
-  left_join(paso2 %>% distinct(CodigoExterno, MontoEstimado_original = MontoEstimado),
-            by = "CodigoExterno") %>%
-  mutate(MontoEstimado = if_else(CodigoExterno %in% estimado_ya_en_pesos,
-                                 MontoEstimado_original, MontoEstimado)) %>%
-  select(-MontoEstimado_original)
-
 # Tabla DESPUÉS de convertir (todo en pesos)
 despues <- paso3[c(columnas_ver, "moneda_original")]
 if (interactive()) View(despues, "Montos DESPUÉS de convertir")
+
+# --- Licitaciones eliminadas (acordado con el profesor) -------------------------
+# Montos mal reportados en la base original. Fila = fila del CSV abierto en Excel.
+licitaciones_eliminadas <- c(
+  "2295-156-LP25",  # fila 60940: en UF, monto estimado en pesos
+  "218-42-LE25",    # fila 92374: en UF, monto estimado en pesos
+  "4042-16-LE25",   # fila 58323: en UF, monto estimado en pesos
+  "2180-24-LP25",   # fila 45801: en UF, estimado 90.000.000 y adjudicado 1 UF
+  "591-41-LR25",    # fila 94755: en UF, ambos montos en pesos
+  "4044-43-LE25",   # fila 53967: cantidad adjudicada 20.400.000 ($416 billones)
+  "620304-8-LE25"   # fila 37830: cantidad adjudicada 17.700.000 ($263 billones)
+)
+paso4 <- paso3 %>% filter(!CodigoExterno %in% licitaciones_eliminadas)
 
 n_lic <- function(d) n_distinct(d$CodigoExterno)
 resumen <- data.frame(
   paso = c("Base completa diciembre 2025",
            "Una sola línea",
            "Una sola línea y adjudicada",
-           "Una sola línea, adjudicada, montos convertidos a pesos"),
-  licitaciones = c(n_lic(paso0), n_lic(paso1), n_lic(paso2), n_lic(paso3)),
-  filas        = c(nrow(paso0), nrow(paso1), nrow(paso2), nrow(paso3))
+           "Montos convertidos a pesos",
+           "Sin licitaciones con montos mal reportados"),
+  licitaciones = c(n_lic(paso0), n_lic(paso1), n_lic(paso2), n_lic(paso3), n_lic(paso4)),
+  filas        = c(nrow(paso0), nrow(paso1), nrow(paso2), nrow(paso3), nrow(paso4))
 )
 resumen$quedan_fuera <- c(NA, -diff(resumen$licitaciones))
 print(resumen)
@@ -118,8 +119,8 @@ print(paso1 %>% distinct(CodigoExterno, Estado) %>% count(Estado))
 print(paso2 %>% distinct(CodigoExterno, CodigoMoneda) %>% count(CodigoMoneda))
 
 # --- Guardar -------------------------------------------------------------------
-saveRDS(paso3, file.path(output, "lic_2025-12_una_linea.rds"))
-write.csv2(paso3, file.path(output, "lic_2025-12_una_linea.csv"),
+saveRDS(paso4, file.path(output, "lic_2025-12_una_linea.rds"))
+write.csv2(paso4, file.path(output, "lic_2025-12_una_linea.csv"),
            row.names = FALSE, fileEncoding = "UTF-8")
 write.csv2(resumen, file.path(output, "resumen_filtros.csv"),
            row.names = FALSE, fileEncoding = "UTF-8")

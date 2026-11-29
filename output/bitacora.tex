@@ -19,7 +19,7 @@
 
 {\large\bfseries\color{azul} Bitácora del trabajo}\\[2pt]
 Efecto del número de oferentes sobre el precio de adjudicación en licitaciones del Estado\\
-Análisis Econométrico --- Burgos, Buriticá, Poblete \hfill Actualizada: 14/11/2026
+Análisis Econométrico --- Burgos, Buriticá, Poblete \hfill Actualizada: 29/11/2026
 
 \vspace{4pt}\hrule\vspace{6pt}
 
@@ -28,7 +28,7 @@ Registro de los cambios a la base de datos y al código. Repositorio: \url{https
 \section{Estado actual}
 \begin{itemize}
   \item \textbf{Datos de entrada:} \cod{input/2025-12.zip}, que contiene \cod{lic\_2025-12.csv} (licitaciones de ChileCompra, diciembre de 2025; 195 MB; 98.204 filas, una por oferta a cada línea de cada licitación).
-  \item \textbf{Base limpia:} \cod{output/lic\_2025-12\_una\_linea.rds} (y \cod{.csv}): 3.950 licitaciones de una sola línea, adjudicadas, con todos los montos en pesos; 12.301 filas (ofertas).
+  \item \textbf{Base limpia:} \cod{output/lic\_2025-12\_una\_linea.rds} (y \cod{.csv}): 3.943 licitaciones de una sola línea, adjudicadas, con todos los montos en pesos; 12.283 filas (ofertas).
   \item \textbf{Otros resultados en \cod{output/}:} \cod{resumen\_filtros.csv}, \cod{propuestas\_avance.pdf} y esta bitácora.
 \end{itemize}
 
@@ -41,6 +41,7 @@ Base completa, diciembre 2025 & 7.070 & 98.204 & --- \\
 Una sola línea & 5.209 & 16.237 & 1.861 \\
 Una sola línea y adjudicada & 3.950 & 12.301 & 1.259 \\
 Montos convertidos a pesos & 3.950 & 12.301 & 0 \\
+Sin licitaciones con montos mal reportados & 3.943 & 12.283 & 7 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -95,32 +96,98 @@ Euro & 1 & 1,175 dólares (1.070,64 pesos) \\
 
 \textbf{Correcciones manuales: monto estimado ya en pesos}
 
-Licitaciones en Unidad de Fomento cuyo monto estimado (columna BI del Excel) ya venía en pesos. Se deja sin convertir; el monto adjudicado (columna DD) sí se convierte. Lista \cod{estimado\_ya\_en\_pesos} del script.
+Se corrigieron a mano tres licitaciones en Unidad de Fomento cuyo monto estimado ya venía en pesos (\cod{2295-156-LP25}, \cod{218-42-LE25} y \cod{4042-16-LE25}). Quedó reemplazado el 24 de noviembre: ver abajo.
+
+\subsection{24 de noviembre de 2026}
+
+\textbf{Licitaciones eliminadas (acordado con el profesor)}
+
+Tras conversarlo con el profesor, se eliminan de la base las 7 licitaciones con montos mal reportados, en vez de corregirlas a mano. La corrección manual del 14 de noviembre se quitó del script. Lista \cod{licitaciones\_eliminadas} del script.
 
 \begin{center}
-\begin{tabular}{llrrr}
+\begin{tabular}{lll}
 \toprule
-Licitación & Fila Excel & Monto estimado & Monto adjudicado & Razón \\
+Licitación & Fila Excel & Problema \\
 \midrule
-\cod{2295-156-LP25} & 60940 & \$112.500.000 & \$96.267.204 & 0,856 \\
-\cod{218-42-LE25}   & 92374 & \$46.477.220  & \$46.481.713 & 1,000 \\
-\cod{4042-16-LE25}  & 58323 & \$20.795.181  & \$16.739.376 & 0,805 \\
+\cod{2295-156-LP25} & 60940 & En UF, monto estimado en pesos \\
+\cod{218-42-LE25}   & 92374 & En UF, monto estimado en pesos \\
+\cod{4042-16-LE25}  & 58323 & En UF, monto estimado en pesos \\
+\cod{2180-24-LP25}  & 45801 & En UF, estimado de 90.000.000 y adjudicado de 1 UF \\
+\cod{591-41-LR25}   & 94755 & En UF, ambos montos en pesos \\
+\cod{4044-43-LE25}  & 53967 & Cantidad adjudicada 20.400.000 (\$416 billones) \\
+\cod{620304-8-LE25} & 37830 & Cantidad adjudicada 17.700.000 (\$263 billones) \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\section{Disclaimer: casos para consultar con el profesor}
-\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{
-Estas dos licitaciones en Unidad de Fomento tienen montos que no calzan con esa unidad y no se corrigieron. Por ahora quedan en la base \textbf{convertidas como si todo estuviera en UF}, así que sus montos en pesos están mal. Se dejan para revisar con el profesor antes de decidir si corregirlas o excluirlas.
+La base pasa de 3.950 a 3.943 licitaciones (12.283 filas). Se comprobó que \cod{codigo/02\_analisis1.R} sigue corriendo con la base nueva.
+
+\textbf{Versiones de la estimación (conversado con el profesor)}
+
+Se crearon 6 versiones del modelo de \cod{codigo/02\_analisis1.R}, cada una en su carpeta dentro de \cod{versiones/}, con su script y su propia carpeta \cod{output/} (gráfico, tabla de descriptivas y tabla de la estimación). Todas leen la base limpia de \cod{output/}. Cambian solo los controles y la forma del número de oferentes $N$:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Carpeta & Controles & Oferentes \\
+\midrule
+\cod{version\_original\_con\_ln} & Tipo de licitación & $\log N$ \\
+\cod{version\_original\_sin\_ln} & Tipo de licitación & $N$ \\
+\cod{version\_dummie\_municipalidad\_con\_ln} & Tipo + Municipalidad (1/0) & $\log N$ \\
+\cod{version\_dummie\_municipalidad\_sin\_ln} & Tipo + Municipalidad (1/0) & $N$ \\
+\cod{version\_dummie\_sectores\_con\_ln} & Tipo + dummies de sector & $\log N$ \\
+\cod{version\_dummie\_sectores\_sin\_ln} & Tipo + dummies de sector & $N$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
 \begin{itemize}
-  \item \cod{2180-24-LP25} (fila 45801 del Excel; servicio de traslado de personas): monto estimado de 90.000.000 ``UF'' (probablemente pesos) y monto adjudicado de solo 1 UF. La razón entre ambos no tiene sentido ni tomando el estimado en pesos.
-  \item \cod{591-41-LR25} (fila 94755; mesa de ayuda de un portal): monto estimado de 648.000.000 ``UF'' y monto adjudicado de 484.768.013 ``UF''. Ambos parecen estar en pesos: la razón es razonable (0,75), pero convertidos dan un monto estimado de \$25,7 billones.
+  \item Todas incluyen el monto visible y su interacción con $N$, y usan errores estándar robustos HC1 (el script original usaba los errores por defecto).
+  \item \cod{versiones/comparar\_versiones.R} corre las 6 y deja la tabla comparativa en \cod{versiones/comparacion\_versiones.tex}.
+  \item 144 observaciones no tienen sector: las versiones con municipalidad o sectores usan 3.429 observaciones y las originales 3.573.
+  \item Resultado: el coeficiente de $N$ es negativo y significativo en las 6 versiones ($\log N$: entre $-0{,}066$ y $-0{,}092$; $N$: entre $-0{,}014$ y $-0{,}020$). La interacción con monto visible no es significativa en ninguna.
 \end{itemize}
-}}
+
+\subsection{29 de noviembre de 2026}
+
+\textbf{Tabla comparativa en LaTeX}
+\begin{itemize}
+  \item \cod{comparacion\_versiones.tex} no compilaba: \cod{stargazer} genera solo la tabla, sin documento. Ahora \cod{comparar\_versiones.R} genera dos archivos: \cod{comparacion\_versiones\_tabla.tex} (solo la tabla, para \cod{\textbackslash input\{\}} en el informe) y \cod{comparacion\_versiones.tex} (documento completo en hoja horizontal, compila directo en TeXstudio). El script también lo compila a \cod{comparacion\_versiones.pdf}.
+  \item La tabla se ajusta al ancho de la página y se quitaron las filas de error estándar residual y estadístico F, que la hacían demasiado ancha.
+  \item La tabla quedó más explícita: encabezado con el control de sector de cada pareja de columnas (sin control, dummy municipalidad, dummies de todos los sectores) y una segunda fila con la forma de $N$ ($\log N$ o niveles); variables con nombres claros; textos en español; nota con los errores HC1 y la diferencia de observaciones.
+\end{itemize}
+
+\textbf{Script con las 6 regresiones}
+\begin{itemize}
+  \item Nuevo \cod{codigo/03\_seis\_regresiones.R}: corre las 6 regresiones en un solo archivo, cada una bajo un encabezado grande que indica a qué columna de la tabla corresponde, con su ecuación y cómo leer el coeficiente. Muestra cada una con errores HC1 y al final una tabla con las 6 juntas. Da los mismos coeficientes que \cod{versiones/comparar\_versiones.R}. No guarda archivos: todo sale en la consola.
+  \item El script 03 incluye también toda la limpieza de la base (Parte A, igual al script 01): parte desde \cod{input/2025-12.zip}, no depende de haber corrido otro script y guarda la misma base limpia. Estructura: A limpieza, B variables, C las 6 regresiones, D tabla conjunta.
+  \item Se subió todo a GitHub: scripts 01 y 03, carpeta \cod{versiones/} (sin los modelos \cod{.rds}, que pesan unos 9 MB cada uno), tablas, bitácora y README con una sección nueva ``Qué se hizo'' (limpieza, variables, las 6 regresiones y resultados).
+  \item La Parte D del script 03 genera la tabla comparativa de las 6 regresiones con nombres explícitos, en la consola y como \cod{output/tabla\_6\_regresiones.tex} y \cod{.pdf} (en RStudio el PDF se abre solo).
+  \item Títulos del script 03 simplificados a una línea (\cod{\# Parte A: ...}, \cod{\# A1. ...}, \cod{\# Regresión 5}), sin recuadros ni ecuaciones en comentarios, a pedido del usuario.
+  \item Se agregó al script la ecuación completa de cada regresión (en el comentario y en el título que se imprime) y una leyenda de variables y códigos de tipo de licitación:
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Código & Tipo de licitación & Licitaciones \\
+\midrule
+L1 & Pública, menor a 100 UTM & 306 \\
+LE & Pública, entre 100 y 1.000 UTM & 2.468 \\
+LP & Pública, mayor a 1.000 UTM & 823 \\
+LQ & Pública, entre 2.000 y 5.000 UTM & 7 \\
+LR & Pública, mayor a 5.000 UTM & 227 \\
+O1 & Pública del Ministerio de Obras Públicas & 21 \\
+E2 & Privada, menor a 100 UTM & 9 \\
+CO & Privada, entre 100 y 1.000 UTM & 61 \\
+B2 & Privada, mayor a 1.000 UTM (categoría base) & 17 \\
+I2 & Privada, mayor a 5.000 UTM & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{Pendientes}
 \begin{itemize}
-  \item Montos absurdos en pesos por cantidad adjudicada mal registrada: \cod{4044-43-LE25} (fila 53967, cena de fin de año, \$416 billones) y \cod{620304-8-LE25} (fila 37830, servicio de aseo, \$263 billones). Decidir si corregir o excluir.
   \item Variable dependiente y limpieza de valores extremos (comentario 2): razones de 0,84 (impuesto al valor agregado) y contratos de suministro con razón cercana a cero.
   \item Resto de los comentarios del profesor: ver \cod{output/propuestas\_avance.pdf}. Entrega del avance: lunes 16 de noviembre.
 \end{itemize}

@@ -9,3 +9,6 @@ output/*.csv
 *.aux
 *.log
 *.out
+versiones/*/output/*.rds
+reportes/
+Rplots.pdf
