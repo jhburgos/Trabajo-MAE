@@ -62,7 +62,7 @@ paso2 <- paso1 %>% filter(Estado == "Adjudicada") # solo adjudicadas
 # Valores al 30 de diciembre de 2025. En las licitaciones en otra moneda, el
 # monto estimado y las ofertas vienen en esa misma moneda.
 tipo_cambio_usd <- 911.18                    # pesos por dólar
-tipo_cambio_eur <- 1.175 * tipo_cambio_usd   # pesos por euro (1 euro = 1,175 dólares)
+tipo_cambio_eur <- 1.175 * tipo_cambio_usd   # euro por dolar (1 euro = 1,175 dólares)
 valor_uf        <- 39727.96                  # pesos por Unidad de Fomento
 valor_utm       <- 69542                     # pesos por Unidad Tributaria Mensual
 montos_pesos <- c("MontoEstimado", "Monto Estimado Adjudicado",
