@@ -62,7 +62,7 @@ paso2 <- paso1 %>% filter(Estado == "Adjudicada") # solo adjudicadas
 # Valores al 30 de diciembre de 2025. En las licitaciones en otra moneda, el
 # monto estimado y las ofertas vienen en esa misma moneda.
 tipo_cambio_usd <- 911.18                    # pesos por dólar
-tipo_cambio_eur <- 1.175 * tipo_cambio_usd   # euro por dolar (1 euro = 1,175 dólares)
+tipo_cambio_eur <- 1.175 * tipo_cambio_usd
 valor_uf        <- 39727.96                  # pesos por Unidad de Fomento
 valor_utm       <- 69542                     # pesos por Unidad Tributaria Mensual
 montos_pesos <- c("MontoEstimado", "Monto Estimado Adjudicado",
@@ -149,6 +149,16 @@ datos <- paso4 %>%
   # Se quedan las ofertas ganadoras con razón entre 0,01 y 5: fuera los
   # contratos de suministro (razón casi 0) y los valores extremos
   filter(razon_ajustada > 0.01 & razon_ajustada < 5)
+
+# Función para mostrar cada regresión con errores robustos HC1
+ver <- function(modelo, titulo, ecuacion) {
+  cat("\n\n================================================================\n")
+  cat(titulo, "\n")
+  cat(strwrap(ecuacion, width = 80, exdent = 6), sep = "\n")
+  cat("Observaciones:", nobs(modelo), "  R2:", round(summary(modelo)$r.squared, 3), "\n")
+  cat("================================================================\n")
+  print(coeftest(modelo, vcov = vcovHC(modelo, type = "HC1")))
+}
 
 # Parte C: regresiones
 
