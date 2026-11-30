@@ -1,8 +1,8 @@
 #Trabajo econometria 1 Jhanus Burgos - Óscar Buriticá - Rubén Poblete
-library(dplyr)      # manejo de datos
-library(sandwich)   # errores estándar robustos HC1
-library(lmtest)     # coeftest(): tabla de coeficientes con errores robustos
-library(stargazer)  # tabla final con las 6 regresiones juntas
+library(dplyr)      
+library(sandwich)  
+library(lmtest)     
+library(stargazer)  
 
 
 # Parte 0: carpeta del proyecto
