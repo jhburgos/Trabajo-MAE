@@ -77,9 +77,38 @@ stargazer(as.data.frame(paso4[c("Y_log_razon", "log_N", "VisibilidadMonto")]),
 # Regresión con interacción entre log_N y VisibilidadMonto, controlando por TipoLicitacion
 modelo_mco <- lm(Y_log_razon ~ log_N * VisibilidadMonto + factor(Tipo) + factor(sector), data = paso4)
 
-# Exportar resultados de la regresión a formato LaTeX (.tex)
+# Exportar resultados de la regresión a LaTeX (.tex)
 stargazer(modelo_mco, type = "latex", 
           title = "Resultados Primera Estimación MCO",
           out = file.path(output, "tabla_mco.tex"))
 
 names(paso4)
+
+grafico_descriptivo <- ggplot(datos, aes(x = factor(N), y = Y)) +
+  geom_boxplot(
+    fill = "#002395",
+    color = "#1A1A1A",
+    alpha = 0.75,
+    outlier.shape = NA
+  ) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray40", linewidth = 0.5) +
+  coord_cartesian(ylim = c(-1.5, 0.4)) +
+  labs(
+    x = "Número de oferentes",
+    y = "log(Monto adjudicado / Monto estimado)",
+    title = "Distribución de la razón de adjudicación por N° de oferentes"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", color = "#002395"),
+    panel.grid.minor = element_blank()
+  )
+
+print(grafico_descriptivo)
+
+ggsave(
+  file.path(output, "grafico_oferentes_vs_razon.pdf"),
+  grafico_descriptivo,
+  width = 9,
+  height = 4.8
+)
